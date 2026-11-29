@@ -31,6 +31,7 @@ from werkzeug.utils import secure_filename
 from datetime import datetime
 
 # Import pydub_config to set up ffmpeg paths before any audio processing
+from phrase_fingering import MAX_FRET, TUNINGS, assign_phrase
 import pydub_config
 
 import librosa
@@ -1165,6 +1166,17 @@ def serve_visualizations(filename):
         logger.error(f"Error serving visualization file: {str(e)}")
         return jsonify({'error': 'Visualization file not found'}), 404
 
+def selected_guitar_setup():
+    tuning = request.args.get('tuning', 'standard')
+    try:
+        capo = int(request.args.get('capo', '0'))
+    except ValueError:
+        raise ValueError('Capo must be an integer.')
+    if tuning not in TUNINGS or not 0 <= capo <= MAX_FRET:
+        raise ValueError('Use standard or drop-d tuning and capo 0 through 24.')
+    return tuning, capo
+
+
 @app.route('/analyze/fretboard/<path:filename>', methods=['GET'])
 def analyze_fretboard_positions(filename):
     """
@@ -1196,23 +1208,11 @@ def analyze_fretboard_positions(filename):
             logger.error(f"File not found after trying multiple filename variants: {file_path}")
             return jsonify({'error': 'File not found'}), 404
         
-        # Check cache directory
-        cache_dir = os.path.join(app.config['UPLOAD_FOLDER'], 'analysis_cache')
-        os.makedirs(cache_dir, exist_ok=True)
-        file_basename = os.path.basename(file_path)
-        fretboard_cache_path = os.path.join(cache_dir, f"{file_basename}_fretboard.json")
-        
-        # Check if we have cached results
-        if os.path.exists(fretboard_cache_path):
-            logger.info(f"Using cached fretboard data from {fretboard_cache_path}")
-            try:
-                with open(fretboard_cache_path, 'r') as f:
-                    fretboard_data = json.load(f)
-                    return jsonify(convert_numpy_types(fretboard_data))
-            except (json.JSONDecodeError, Exception) as e:
-                logger.warning(f"Error reading cached fretboard data: {str(e)}")
-                # Continue to regenerate
-        
+        try:
+            tuning, capo = selected_guitar_setup()
+        except ValueError as error:
+            return jsonify({'error': str(error)}), 400
+
         # Initialize the enhanced analyzer
         logger.info("Initializing enhanced audio analyzer...")
         from audio_analyzer_connector import EnhancedAudioAnalyzer
@@ -1225,21 +1225,17 @@ def analyze_fretboard_positions(filename):
         
         # Map notes to optimal fretboard positions
         logger.info("Mapping notes to optimal fretboard positions...")
-        fretboard_positions = enhanced_analyzer.map_notes_to_fretboard(guitar_notes)
-        
-        # Format the response
+        positions, warnings = assign_phrase(guitar_notes, tuning, capo)
+        # This visualization API historically numbers its strings from low to high.
+        fretboard_positions = [dict(note, string=5 - note['string']) for note in positions]
         fretboard_data = {
             'notePositions': fretboard_positions,
-            'totalNotes': len(fretboard_positions)
+            'totalNotes': len(fretboard_positions),
+            'warnings': warnings,
+            'tuning': tuning,
+            'capo': capo
         }
-        
-        # Cache the results
-        try:
-            with open(fretboard_cache_path, 'w') as f:
-                json.dump(fretboard_data, f)
-        except Exception as e:
-            logger.warning(f"Error caching fretboard data: {str(e)}")
-        
+
         # Convert any numpy types to native Python types for JSON serialization
         fretboard_data = convert_numpy_types(fretboard_data)
         
@@ -1726,23 +1722,11 @@ def generate_text_tablature(filename):
             logger.error(f"File not found after trying multiple filename variants: {file_path}")
             return jsonify({'error': 'File not found'}), 404
         
-        # Check cache directory for previously generated tablature
-        cache_dir = os.path.join(app.config['UPLOAD_FOLDER'], 'analysis_cache')
-        os.makedirs(cache_dir, exist_ok=True)
-        file_basename = os.path.basename(file_path)
-        text_tab_cache_path = os.path.join(cache_dir, f"{file_basename}_text_tab.txt")
-        
-        # Check if we have a cached version
-        if os.path.exists(text_tab_cache_path):
-            logger.info(f"Using cached text tablature from {text_tab_cache_path}")
-            try:
-                with open(text_tab_cache_path, 'r') as f:
-                    tab_text = f.read()
-                    return jsonify({'tablature': tab_text})
-            except Exception as e:
-                logger.warning(f"Error reading cached text tab: {str(e)}")
-                # Continue to regenerate
-        
+        try:
+            tuning, capo = selected_guitar_setup()
+        except ValueError as error:
+            return jsonify({'error': str(error)}), 400
+
         # Initialize audio analyzers
         logger.info("Initializing audio analyzers for tablature generation...")
         
@@ -1758,7 +1742,8 @@ def generate_text_tablature(filename):
             'artist': 'Unknown Artist',  # Could be improved with metadata extraction
             'tempo': analyzer.detect_tempo(),
             'timeSignature': {'numerator': 4, 'denominator': 4},  # Default
-            'capo': 0
+            'capo': capo,
+            'tuning': tuning
         }
         
         # Try to get more accurate time signature
@@ -1785,91 +1770,14 @@ def generate_text_tablature(filename):
         except Exception as e:
             logger.warning(f"Error detecting chords: {str(e)}")
         
-        # Detect guitar notes - use enhanced detection if available
-        guitar_notes = []
-        try:
-            # Try to use the EnhancedAudioAnalyzer if available
-            try:
-                from audio_analyzer_connector import EnhancedAudioAnalyzer
-                enhanced_analyzer = EnhancedAudioAnalyzer(file_path)
-                logger.info("Using enhanced audio analyzer for note detection...")
-                guitar_notes = enhanced_analyzer.detect_guitar_notes()
-            except (ImportError, Exception) as e:
-                logger.warning(f"Enhanced analyzer not available: {str(e)}. Using standard analyzer.")
-                # Fallback to standard analyzer
-                guitar_notes = analyzer.detect_guitar_notes()
-            
-            logger.info(f"Detected {len(guitar_notes)} guitar notes.")
-            
-        except Exception as e:
-            logger.warning(f"Error detecting guitar notes: {str(e)}. Using fallback pattern generation.")
-            
-            # If note detection fails, generate a simple pattern based on chords
-            if 'chords' in song_info and song_info['chords']:
-                logger.info("Generating notes from chord progression...")
-                guitar_notes = []
-                
-                # Standard patterns for common chords
-                chord_patterns = {
-                    # Major chords - format: (string, fret)
-                    'C': [(5, 3), (4, 2), (3, 0), (2, 1), (1, 0)],
-                    'G': [(5, 3), (4, 0), (3, 0), (2, 0), (1, 0), (0, 3)],
-                    'D': [(4, 0), (3, 2), (2, 3), (1, 2)],
-                    'A': [(5, 0), (4, 2), (3, 2), (2, 2), (1, 0)],
-                    'E': [(5, 0), (4, 2), (3, 2), (2, 1), (1, 0), (0, 0)],
-                    'F': [(5, 1), (4, 3), (3, 3), (2, 2), (1, 1), (0, 1)],
-                    # Minor chords
-                    'Cm': [(5, 3), (4, 1), (3, 0), (2, 1), (1, 1)],
-                    'Gm': [(5, 3), (4, 1), (3, 0), (2, 0), (1, 1)],
-                    'Dm': [(4, 0), (3, 2), (2, 3), (1, 1)],
-                    'Am': [(5, 0), (4, 2), (3, 2), (2, 1), (1, 0)],
-                    'Em': [(5, 0), (4, 2), (3, 2), (2, 0), (1, 0), (0, 0)],
-                }
-                
-                # If no chords detected, use a simple progression
-                chords_to_use = song_info['chords']
-                if not chords_to_use or len(chords_to_use) < 2:
-                    chords_to_use = [
-                        {'chord': 'G', 'start_time': 0.0, 'end_time': 2.0},
-                        {'chord': 'Em', 'start_time': 2.0, 'end_time': 4.0},
-                        {'chord': 'C', 'start_time': 4.0, 'end_time': 6.0},
-                        {'chord': 'D', 'start_time': 6.0, 'end_time': 8.0}
-                    ]
-                
-                # Generate notes from chord pattern
-                for chord_data in chords_to_use:
-                    if isinstance(chord_data, dict) and 'chord' in chord_data:
-                        chord_name = chord_data['chord']
-                        start_time = chord_data.get('start_time', 0)
-                        
-                        # Get pattern for this chord or default to C
-                        pattern = chord_patterns.get(chord_name, chord_patterns['C'])
-                        
-                        # Add the notes from this chord
-                        for string, fret in pattern:
-                            guitar_notes.append({
-                                'time': float(start_time),
-                                'string': string,
-                                'fret': fret,
-                                'duration': 0.5,
-                                'chord': chord_name
-                            })
-        
-        # Generate the text-based tablature
-        tab_generator = TabTextGenerator()
-        tab_text = tab_generator.generate_text_tab(guitar_notes, song_info)
-        
-        # Cache the generated tab
-        try:
-            with open(text_tab_cache_path, 'w') as f:
-                f.write(tab_text)
-            logger.info(f"Cached text tablature to {text_tab_cache_path}")
-        except Exception as e:
-            logger.warning(f"Error caching text tab: {str(e)}")
-        
-        logger.info("Text tablature generation complete")
-        return jsonify({'tablature': tab_text})
-        
+        detector = EnhancedAudioAnalyzer(file_path)
+        positions, warnings = assign_phrase(detector.detect_guitar_notes(), tuning, capo)
+        tab_text = TabTextGenerator().generate_text_tab(positions, song_info)
+        if warnings:
+            lines = [f"Note {w['index'] + 1}: {w['reason']}" for w in warnings]
+            tab_text += "\nFingering review\n" + "\n".join(lines)
+        return jsonify({'tablature': tab_text, 'warnings': warnings})
+
     except Exception as e:
         logger.error(f"Error generating text tablature: {str(e)}", exc_info=True)
         return jsonify({'error': str(e), 'tablature': 'Error generating tablature.'}), 500

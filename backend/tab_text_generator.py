@@ -56,12 +56,17 @@ class TabTextGenerator:
         time_sig = song_info.get('timeSignature', {'numerator': 4, 'denominator': 4})
         tempo = song_info.get('tempo', 120)
         capo = song_info.get('capo', 0)
+        string_names = self.STRING_NAMES.copy()
+        if song_info.get('tuning') == 'drop-d':
+            string_names[0] = 'D'
         key = song_info.get('key', 'C')
         
         # Create header
         tab_text = []
         tab_text.append(f"{title} by {artist}\n\n")
         
+        if 'tuning' in song_info:
+            tab_text.append("Tuning (low to high): " + " ".join(string_names) + "\n")
         if capo > 0:
             tab_text.append(f"Capo {capo}\n\n")
         
@@ -160,7 +165,7 @@ class TabTextGenerator:
             
             # Add tuning letter at the start of each string
             for string in range(6):
-                current_line[string] = f"{self.STRING_NAMES[5-string]}|{current_line[string]}"
+                current_line[string] = f"{string_names[5-string]}|{current_line[string]}"
             
             # Append to tab
             for string in range(6):

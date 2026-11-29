@@ -127,9 +127,9 @@ const apiService = {
     }
   },
   
-  getFretboardPositions: async (filename) => {
+  getFretboardPositions: async (filename, params = {}) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/analyze/fretboard/${filename}`);
+      const response = await axios.get(`${API_BASE_URL}/analyze/fretboard/${filename}`, { params });
       return response.data;
     } catch (error) {
       console.error('Error getting fretboard positions:', error);
@@ -137,9 +137,9 @@ const apiService = {
     }
   },
   
-  getTextTablature: async (filename) => {
+  getTextTablature: async (filename, params = {}) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/analyze/text_tablature/${encodeURIComponent(filename)}`);
+      const response = await axios.get(`${API_BASE_URL}/analyze/text_tablature/${encodeURIComponent(filename)}`, { params });
       return response.data;
     } catch (error) {
       console.error('Error getting text tablature:', error);

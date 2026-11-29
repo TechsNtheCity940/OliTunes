@@ -284,6 +284,8 @@ function App() {
   const [tablatureData, setTablatureData] = useState(null);
   const [notePositions, setNotePositions] = useState([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [tuning, setTuning] = useState('standard');
+  const [capo, setCapo] = useState(0);
   const [tabGenerated, setTabGenerated] = useState(false);
   const [textTablature, setTextTablature] = useState(null);
   const [tabError, setTabError] = useState(null);
@@ -308,7 +310,7 @@ function App() {
       
       // Get the fretboard position data
       try {
-        const fretboardResponse = await apiService.getFretboardPositions(secureFilename);
+        const fretboardResponse = await apiService.getFretboardPositions(secureFilename, { tuning, capo });
         setNotePositions(fretboardResponse.notePositions || []);
       } catch (err) {
         console.warn('Error fetching fretboard positions:', err);
@@ -316,7 +318,7 @@ function App() {
       
       // Get the text-based tablature
       try {
-        const textTabResponse = await apiService.getTextTablature(secureFilename);
+        const textTabResponse = await apiService.getTextTablature(filename, { tuning, capo });
         setTextTablature(textTabResponse.tablature);
         console.log('Text tablature received:', textTabResponse);
       } catch (err) {
@@ -341,7 +343,7 @@ function App() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, []);
+  }, [tuning, capo]);
 
   useEffect(() => {
     if (audioFile && !tabGenerated) {
@@ -607,6 +609,22 @@ function App() {
                 Guitar Tablature
               </Typography>
               
+              <fieldset disabled={isAnalyzing}>
+                <legend>Guitar setup</legend>
+                <label>Tuning <select value={tuning} onChange={event => {
+                  setTuning(event.target.value);
+                  setTabGenerated(false);
+                }}>
+                  <option value="standard">Standard</option>
+                  <option value="drop-d">Drop D</option>
+                </select></label>
+                <label> Capo fret <select value={capo} onChange={event => {
+                  setCapo(Number(event.target.value));
+                  setTabGenerated(false);
+                }}>
+                  {Array.from({ length: 25 }, (_, fret) => <option key={fret} value={fret}>{fret}</option>)}
+                </select></label>
+              </fieldset>
               {!audioFile && (
                 <Alert severity="info" sx={{ mb: 3 }}>
                   Please upload an audio file first to generate a tablature.
