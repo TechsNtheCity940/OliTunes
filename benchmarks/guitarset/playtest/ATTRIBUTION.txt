@@ -1,0 +1,4 @@
+GuitarSet v1.1.0. Qingyang Xi, Rachel M. Bittner, Johan Pauwels, Xuzhou Ye, Juan P. Bello.
+Dataset https://zenodo.org/records/3371780 ; CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Track 05_BN3-154-E_solo, microphone recording and per-string JAMS annotations.
+Excerpt from time zero, up to 24 seconds, resampled to 12 kHz and encoded as FLAC. References are derived from the annotations.

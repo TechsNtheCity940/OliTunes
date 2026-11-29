@@ -1,22 +1,8 @@
-"""
-O.L.I.Phonic (v0.4)
-Open‑source Learning for Instruments and Sounds — Audio→Guitar Tablature
+"""O.L.I.Phonic research CLI: fixed-tempo NumPy baseline and supervised acoustic inference.
 
-This upgrade adds:
-  • **CLI `transcribe`**: load your own .wav → outputs .musicxml, .gp5, and .txt.
-  • **Multi‑measure output** with a basic tempo map (tempo estimation + bar grouping).
-  • **Torch inference path** (advanced attention encoder/decoder) if PyTorch + checkpoint are provided; otherwise **NumPy fallback** runs anywhere.
-  • Keeps default string numbering: **1 = low E**, **6 = high E**.
-  • Self‑tests (`cli.py test`) to verify pitch mapping (A4→(6,5), E4→(6,0)).
-
-Quickstart (works without PyTorch):
-  python oli_phonic.py transcribe --wav input.wav --xml out.musicxml --gp out.gp5 --txt out.txt
-
-Torch path (optional):
-  python oli_phonic.py transcribe --wav input.wav --xml out.musicxml --use_torch --ckpt path/to/oliphonic.pt
-
-Train synthetic baseline (requires torch):
-  python oli_phonic.py --train --epochs 1 --batch 4
+Use transcribe --use_torch --ckpt benchmarks/guitarset/acoustic-v1.pt for the
+evaluated frame model. Train it with benchmarks/guitarset/train.py. The older
+--train synthetic token experiment is separate and produces no frame checkpoint.
 """
 from __future__ import annotations
 import math, json, dataclasses, argparse, random, io, os, struct, wave
@@ -109,7 +95,7 @@ class Fretboard:
         cand = self.positions_for_pitch(midi)
         if not cand: return None
         if prev is None:
-            cand.sort(key=lambda sf: (abs(sf[1]-5), sf[0]))
+            cand.sort(key=lambda sf: (sf[1], -sf[0]))
             return cand[0]
         ps, pf = prev
         cand.sort(key=lambda sf: abs(sf[0]-ps) + abs(sf[1]-pf))
@@ -185,7 +171,9 @@ def estimate_tempo(wav: np.ndarray, sr: int) -> int:
         frame = wav[t:t+win]
         env.append(np.sqrt(np.mean(frame**2)))
     env = np.array(env)
-    env = (env - env.min()) / (env.ptp() + 1e-9)
+    if len(env) < 151 or np.ptp(env) < 1e-7:
+        return 120
+    env = (env - env.min()) / (np.ptp(env) + 1e-9)
     # autocorr of envelope
     n = len(env); nfft = 1<< (n*2-1).bit_length()
     E = np.fft.rfft(env, nfft)
@@ -200,29 +188,38 @@ def estimate_tempo(wav: np.ndarray, sr: int) -> int:
 
 # --- frame analysis to note list (start, freq) ---
 
-def analyze_wav_to_notes(wav: np.ndarray, sr: int, hop_ms=10.0, win_ms=30.0, amp_thresh=0.02) -> List[Tuple[float,float]]:
-    hop = int(sr * (hop_ms/1000.0)); win = int(sr * (win_ms/1000.0))
-    notes: List[Tuple[float,float]] = []
-    t = 0
-    while t+win <= len(wav):
-        frame = wav[t:t+win]
-        amp = np.sqrt(np.mean(frame**2))
-        if amp >= amp_thresh:
-            f = frame_autocorr_pitch(frame, sr)
-            if f > 0:
-                notes.append((t/sr, f))
-        t += hop
-    # merge consecutive similar
-    if not notes: return []
-    merged: List[Tuple[float,float]] = []
-    cur_t, cur_f = notes[0]
-    for (nt, nf) in notes[1:]:
-        if abs(nf - cur_f)/max(cur_f,1) < 0.03 and (nt - cur_t) <= 0.05:
-            cur_f = 0.5*cur_f + 0.5*nf
-        else:
-            merged.append((cur_t, cur_f)); cur_t, cur_f = nt, nf
-    merged.append((cur_t, cur_f))
-    return merged
+def analyze_segments(wav, sr, hop_ms=10.0, win_ms=30.0, amp_thresh=0.02):
+    """Monophonic baseline preserving measured silence and distinct amplitude attacks."""
+    hop, win = max(1, round(sr * hop_ms / 1000)), max(2, round(sr * win_ms / 1000))
+    events = []
+    start = None
+    hz = peak = previous_level = 0.0
+    dipped = False
+    padded = np.pad(wav, (win // 2, win))
+    for i in range(0, len(wav) + hop, hop):
+        frame = padded[i:i+win]
+        level = np.sqrt(np.mean(frame**2)) if i < len(wav) else 0.
+        f = frame_autocorr_pitch(frame, sr) if level >= amp_thresh else 0.
+        age = (i-start)/sr if start is not None else 0.
+        renewed = dipped and level > 1.35 * previous_level and age >= .08
+        if start is not None and (f <= 0 or abs(f-hz) / hz > .03 or renewed):
+            duration = (min(i,len(wav))-start) / sr
+            if duration >= .045:
+                events.append((start / sr, hz, duration))
+            start = None
+        if f > 0:
+            if start is None:
+                start, hz, peak, dipped = i, f, level, False
+            else:
+                hz = .75*hz + .25*f
+                peak = max(peak, level)
+                dipped = dipped or level < .45*peak
+        previous_level = level
+    return events
+
+
+def analyze_wav_to_notes(wav, sr, hop_ms=10., win_ms=30., amp_thresh=.02):
+    return [(t,f) for t,f,_ in analyze_segments(wav,sr,hop_ms,win_ms,amp_thresh)]
 
 # --- mapping Hz→MIDI→Tab & bar grouping ---
 A4 = 440.0
@@ -238,8 +235,11 @@ def notes_to_tab_measured(notes: List[Tuple[float,float]], fb: Fretboard, num: i
     # Build events with durations (to next onset or 1/8 default)
     events: List[TabEvent] = []
     prev_pos: Optional[Tuple[int,int]] = None
-    for i,(t,f) in enumerate(notes):
+    for i, note in enumerate(notes):
+        t,f = note[:2]
         dur = (notes[i+1][0]-t) if i+1 < len(notes) else sec_per_beat*0.5
+        if len(note) == 3:
+            dur = note[2]
         midi = hz_to_midi(f)
         pos = fb.choose_position(midi, prev_pos)
         if pos is None: continue
@@ -352,27 +352,19 @@ STRING_NAMES = ['E','B','G','D','A','E']  # visible high→low labels
 
 def save_txt_tab(tab: TabDSL, filepath: str):
     tab.validate()
-    # compute width by last event end time
-    last_t = 0.0
-    for meas in tab.measures:
-        for ev in meas['events']:
-            e = TabEvent(**ev)
-            last_t = max(last_t, e.time + e.duration)
-    scale = 4  # chars per eighth
-    width = int(last_t * 8 * scale) + 8
-    grid = {s: ['-']*width for s in range(1, len(tab.tuning)+1)}
-    for meas in tab.measures:
-        for ev in meas['events']:
-            e = TabEvent(**ev)
-            idx = int(e.time * 8 * scale)
-            fr = str(e.fret)
-            for k,ch in enumerate(fr):
-                pos = min(idx+k, width-1)
-                grid[e.string][pos] = ch
-    with open(filepath, 'w') as f:
-        for vis_s, s in zip(STRING_NAMES[-len(tab.tuning):][::-1], range(len(tab.tuning),0,-1)):
-            f.write(vis_s + '|' + ''.join(grid[s]) + '
-')
+    from pathlib import Path
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from song_score import render
+    tuning = "drop-d" if tab.tuning == [38,45,50,55,59,64] else "standard"
+    if tab.tuning not in ([38,45,50,55,59,64], [40,45,50,55,59,64]):
+        raise ValueError("Practice-text export supports standard or Drop D guitar.")
+    events = [dict(e, string=6-e["string"]) for bar in tab.measures for e in bar["events"]]
+    score = dict(title=Path(filepath).stem, part="Guitar", notes=events, warnings=(tab.analysis or {}).get("warnings", []),
+                 bpm=tab.time["tempo_bpm"], beats=tab.time["numerator"], capo=0, tuning=tuning,
+                 duration=max((e["time"]+e["duration"] for e in events), default=0))
+    Path(filepath).write_text(render(score), encoding="utf-8")
+
 
 # ==============================
 # Torch model (only if available)
@@ -388,7 +380,7 @@ if TORCH_AVAILABLE:
                 spec = torch.stft(wav, n_fft=n_fft, hop_length=self.hop, window=win, return_complex=True)
                 mag = torch.abs(spec).clamp_min(1e-6); feats.append(torch.log(mag))
             min_T = min(f.shape[-1] for f in feats); feats=[f[...,:min_T] for f in feats]
-            feats = torch.cat([f.flatten(1,2) for f in feats], dim=1)
+            feats = torch.cat(feats, dim=1)
             return feats.transpose(1,2)
 
     class GuitarTechniqueMultiHeadAttention(nn.Module):
@@ -408,11 +400,11 @@ if TORCH_AVAILABLE:
             q,k,v=map(split,(q,k,v)); q=self._rope(q); k=self._rope(k)
             attn_scores=(q @ k.transpose(-2,-1))/math.sqrt(self.d_head)
             if string_ids is not None:
-                sb=self.string_bias(string_ids).permute(0,2,1); attn_scores=attn_scores + sb.unsqueeze(-1)
+                sb=self.string_bias(string_ids).permute(0,2,1); attn_scores=attn_scores + sb.unsqueeze(-2)
             if tech_ids is not None:
-                tb=self.tech_bias(tech_ids).permute(0,2,1); attn_scores=attn_scores + tb.unsqueeze(-1)
+                tb=self.tech_bias(tech_ids).permute(0,2,1); attn_scores=attn_scores + tb.unsqueeze(-2)
             if pitch_ids is not None:
-                pc=(pitch_ids % 12); pb=self.pitch_bias(pc).permute(0,2,1); attn_scores=attn_scores + pb.unsqueeze(-1)
+                pc=(pitch_ids % 12); pb=self.pitch_bias(pc).permute(0,2,1); attn_scores=attn_scores + pb.unsqueeze(-2)
             if attn_mask is not None:
                 attn_scores = attn_scores.masked_fill(~attn_mask, float('-inf'))
             attn = torch.softmax(attn_scores, dim=-1); out = (attn @ v).permute(0,2,1,3).contiguous().view(B,T,D)
@@ -442,11 +434,13 @@ if TORCH_AVAILABLE:
             super().__init__(); self.vocab=vocab; self.max_len=max_len; V=len(vocab.all_tokens)
             self.tok_emb=nn.Embedding(V,d_model); self.pos_emb=nn.Parameter(torch.zeros(1,max_len,d_model)); self.blocks=nn.ModuleList([GuitarTransformerBlock(d_model,n_heads,n_strings=n_strings) for _ in range(depth)])
             self.ln=nn.LayerNorm(d_model); self.head=nn.Linear(d_model,V)
+            self.cross = nn.MultiheadAttention(d_model, n_heads, batch_first=True)
         def causal_mask(self, T: int, device) -> torch.Tensor:
             m=torch.tril(torch.ones((T,T),dtype=torch.bool,device=device)); return m.view(1,1,T,T)
-        def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        def forward(self, input_ids: torch.Tensor, memory: torch.Tensor) -> torch.Tensor:
             B,T = input_ids.shape; x=self.tok_emb(input_ids) + self.pos_emb[:,:T]; mask=self.causal_mask(T, input_ids.device)
             for blk in self.blocks: x = blk(x, mask)
+            x=x+self.cross(x, memory, memory, need_weights=False)[0]
             x=self.ln(x); return self.head(x)
 
     class OliPhonic(nn.Module):
@@ -456,7 +450,7 @@ if TORCH_AVAILABLE:
             self.encoder=GuitarEncoder(in_feats=feat_dim,d_model=d_model,depth=depth_enc,n_heads=n_heads,n_strings=n_strings)
             self.decoder=ARDecoder(self.vocab,d_model=d_model,depth=depth_dec,n_heads=n_heads,n_strings=n_strings)
         def forward(self, wav: torch.Tensor, tgt_ids: torch.Tensor):
-            feats=self.feat(wav); enc,onset_logits,f0_logits,tech_logits=self.encoder(feats); logits=self.decoder(tgt_ids[:,:-1])
+            feats=self.feat(wav); enc,onset_logits,f0_logits,tech_logits=self.encoder(feats); logits=self.decoder(tgt_ids[:,:-1], enc)
             token_loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), tgt_ids[:,1:].reshape(-1), ignore_index=self.vocab.pad_id)
             return {"loss_token": token_loss, "logits": logits}
 
@@ -481,17 +475,32 @@ def parse_tuning(tuning_csv: str) -> List[int]:
 def estimate_and_make_tab(wav_path: str, tuning: List[int], use_torch: bool=False, ckpt: Optional[str]=None, tempo: Optional[int]=None) -> TabDSL:
     wav, sr = read_wav_mono(wav_path)
     fb = Fretboard(tuning)
-    if use_torch and TORCH_AVAILABLE and ckpt and os.path.isfile(ckpt):
-        device = 'cuda' if TORCH_AVAILABLE and torch.cuda.is_available() else 'cpu'
-        model = OliPhonic().to(device)
-        state = torch.load(ckpt, map_location=device)
-        model.load_state_dict(state)
-        model.eval()
-        # NOTE: Without a decoding pipeline + labels here, we still rely on NumPy note extraction for timings.
-        # The Torch model is ready for supervised decoding once trained; until then we use feature path only if needed.
+    if use_torch:
+        if not TORCH_AVAILABLE or not ckpt:
+            raise ValueError("Neural transcription requires PyTorch and a frame-model checkpoint.")
+        from acoustic_frames import load_detector, predict_notes
+        net = load_detector(ckpt)
+        notes = predict_notes(net, wav, sr)
+        bpm = tempo or estimate_tempo(wav, sr)
+        from pathlib import Path
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from phrase_fingering import assign_phrase, TUNINGS
+        name = next((k for k,v in TUNINGS.items() if list(reversed(v)) == tuning), None)
+        if name is None:
+            raise ValueError("Frame checkpoint supports standard or Drop D guitar.")
+        positions, warnings = assign_phrase(notes, name)
+        bars = [{"index": i, "events":[]} for i in range(max(1, math.ceil(len(wav)/sr*bpm/240)))]
+        for n in positions:
+            ev = TabEvent(time=n["time"], duration=n["duration"], pitch=n["midi"],
+                          string=6-n["string"], fret=n["fret"])
+            bars[min(len(bars)-1, int(n["time"]*bpm/240))]["events"].append(dataclasses.asdict(ev))
+        tab = TabDSL(1, tuning, {"numerator":4,"denominator":4,"tempo_bpm":bpm}, bars, analysis={"warnings":warnings})
+        tab.validate()
+        return tab
     # NumPy fallback analysis for notes & tempo
     est_tempo = tempo or estimate_tempo(wav, sr)
-    notes = analyze_wav_to_notes(wav, sr)
+    notes = analyze_segments(wav, sr)
     tab = notes_to_tab_measured(notes, fb, num=4, den=4, tempo_bpm=est_tempo)
     return tab
 
@@ -571,7 +580,7 @@ def main():
             if args.txt:
                 save_txt_tab(tab, args.txt); print(f"Saved ASCII TAB → {args.txt}")
         except Exception as e:
-            print(f"[error] Transcription failed: {e}")
+            parser.exit(1, f"Transcription failed: {e}\n")
         return
 
     # Legacy demo/train (torch-only)
@@ -659,3 +668,4 @@ def build_tgt_from_tab(tab: TabDSL, vocab: EventVocab) -> List[int]:
 
 if __name__ == '__main__':
     main()
+
