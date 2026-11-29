@@ -1,0 +1,17 @@
+practice-riff by Unknown
+
+Tuning (low to high): E A D G B e
+Time Signature: 4/4
+Key: Unspecified
+Tempo: 120 BPM
+
+
+[tab]
+e|---------0--|
+B|---------1--|
+G|---------2--|
+D|------------|
+A|------------|
+E|0--3--------|
+
+[/tab]

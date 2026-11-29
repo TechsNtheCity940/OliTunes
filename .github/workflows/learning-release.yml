@@ -1,0 +1,21 @@
+name: Publish learning release
+on:
+  push:
+    branches: [integration/olitunes-web]
+    paths: [releases/OliTunes-Learning-0.1.0.zip]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish versioned local app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create learning-v0.1.0 releases/OliTunes-Learning-0.1.0.zip \
+            --target "$GITHUB_SHA" --title "OliTunes Learning 0.1.0" \
+            --prerelease --notes-file releases/learning-0.1.0.md
