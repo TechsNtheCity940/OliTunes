@@ -1,2 +1,4 @@
 Flask>=3.0,<4
 numpy>=1.26,<3
+soundfile>=0.13,<1
+scipy>=1.11,<2

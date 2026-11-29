@@ -1,11 +1,16 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+
+import Practice, { type Result } from "./Practice";
 
 export default function AudioUpload() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
-  const [tab, setTab] = useState("");
+  const [song, setSong] = useState<Result | null>(null);
+  const [id, setId] = useState("");
+  const [stage, setStage] = useState("");
+  const player = useRef<HTMLAudioElement>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -17,7 +22,7 @@ export default function AudioUpload() {
 
   function selectFile(next: File | null) {
     setFile(next);
-    setTab("");
+    setSong(null);
     setError("");
   }
 
@@ -40,15 +45,24 @@ export default function AudioUpload() {
     const data = new FormData(event.currentTarget);
     data.set("audio", file);
     setBusy(true);
-    setTab("");
+    setSong(null);
     setError("");
     try {
-      const response = await fetch("/api/transcribe", { method: "POST", body: data });
+      const response = await fetch("/api/songs", { method: "POST", body: data });
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.error || `Upload failed (HTTP ${response.status}).`);
       }
-      setTab(await response.text());
+      const job = await response.json();
+      setId(job.id);
+      for (;;) {
+        const poll = await fetch("/api/songs/" + job.id);
+        const data = await poll.json();
+        if (!poll.ok || data.status === "failed") throw new Error(data.error || "Transcription failed.");
+        if (data.status === "ready") { setSong(data); break; }
+        setStage(data.status);
+        await new Promise(resolve => setTimeout(resolve, 700));
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not reach the transcription service.");
     } finally {
@@ -56,37 +70,29 @@ export default function AudioUpload() {
     }
   }
 
-  function download() {
-    const url = URL.createObjectURL(new Blob([tab], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = (file?.name.replace(/\.[^.]+$/, "") || "recording") + ".txt";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   return <Card className="p-6 space-y-5">
     <h2 className="text-2xl font-semibold">Transcribe a recording</h2>
-    <p>Choose or drop a 16-bit PCM WAV of isolated guitar, up to 60 seconds and 32 MiB. The tempo sets the 4/4 tab grid.</p>
-    <form onSubmit={transcribe} onChange={() => setTab("")}>
+    <p>Choose a WAV, MP3 or FLAC up to 20 minutes and 256 MiB. Set the tempo and meter for the practice grid.</p>
+    <form onSubmit={transcribe} onChange={() => setSong(null)}>
       <fieldset disabled={busy} className="space-y-4">
         <label className="block rounded border border-dashed p-4" onDragOver={e => e.preventDefault()}
           onDrop={e => { e.preventDefault(); if (!busy) selectFile(e.dataTransfer.files[0] || null); }}>
-          Guitar recording <input type="file" accept=".wav,audio/wav" onChange={e => selectFile(e.target.files?.[0] || null)} />
+          Guitar recording <input type="file" accept=".wav,.mp3,.flac,audio/wav,audio/mpeg,audio/flac" onChange={e => selectFile(e.target.files?.[0] || null)} />
         </label>
         <Button variant="outline" type="button" onClick={loadExample}>Load example riff</Button>
         {file && <p>{file.name}</p>}
-        {preview && <audio controls src={preview} />}
+        {preview && <audio ref={player} controls src={preview} />}
         <div className="flex flex-wrap gap-5">
+          <label>Source <select className="bg-background" name="mode"><option value="isolated">Isolated guitar</option><option value="mix">Full mix · combined arrangement</option><option value="separate">Full mix · isolate guitar (Demucs)</option></select></label>
+          <label>Meter <select className="bg-background" name="beats" defaultValue="4">{[2,3,4,5,7].map(n=><option value={n} key={n}>{n}/4</option>)}</select></label>
           <label>Tuning <select name="tuning" className="bg-background"><option value="standard">Standard</option><option value="drop-d">Drop D</option></select></label>
           <label>Capo <input name="capo" type="number" min="0" max="24" defaultValue="0" required className="bg-background w-14" /></label>
           <label>Tempo (BPM) <input name="bpm" type="number" min="30" max="300" defaultValue="120" required className="bg-background w-16" /></label>
         </div>
-        <Button disabled={!file || busy}>{busy ? "Transcribing…" : "Generate tab"}</Button>
+        <Button disabled={!file || busy}>{busy ? (stage || "Processing…") : "Generate tab"}</Button>
       </fieldset>
     </form>
     {error && <p role="alert">{error}</p>}
-    {tab && <section className="space-y-4"><pre className="overflow-x-auto p-4 bg-background">{tab}</pre>
-      <Button onClick={download}>Download .txt</Button></section>}
+    {song && <Practice key={id} result={song} audio={player} id={id} update={setSong}/>}
   </Card>;
 }
