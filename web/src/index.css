@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* OliTunes Design System - Audio waves meet guitar aesthetics */
+
+@layer base {
+  :root {
+    /* Base colors - Deep space with warm undertones */
+    --background: 240 8% 6%;
+    --foreground: 38 90% 85%;
+
+    /* Card system - Subtle audio wave inspired gradients */
+    --card: 240 6% 10%;
+    --card-foreground: 38 90% 85%;
+
+    --popover: 240 8% 8%;
+    --popover-foreground: 38 90% 85%;
+
+    /* Primary - Deep ocean blue representing audio waves */
+    --primary: 220 91% 25%;
+    --primary-foreground: 38 90% 98%;
+    --primary-glow: 220 91% 45%;
+
+    /* Secondary - Guitar wood amber tones */
+    --secondary: 38 84% 15%;
+    --secondary-foreground: 38 90% 88%;
+
+    /* Muted - Subtle grays for backgrounds */
+    --muted: 240 4% 16%;
+    --muted-foreground: 240 5% 64%;
+
+    /* Accent - Vibrant amber for highlights */
+    --accent: 38 84% 24%;
+    --accent-foreground: 38 90% 95%;
+    --accent-glow: 38 84% 45%;
+
+    /* Audio-inspired colors */
+    --audio-wave: 220 91% 35%;
+    --audio-peak: 38 84% 55%;
+    --guitar-string: 45 100% 70%;
+    --fret-marker: 38 84% 65%;
+
+    /* Status colors */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 38 90% 98%;
+    --success: 120 45% 50%;
+    --success-foreground: 38 90% 98%;
+    --warning: 38 84% 55%;
+    --warning-foreground: 240 8% 6%;
+
+    /* Interactive elements */
+    --border: 240 6% 20%;
+    --input: 240 6% 12%;
+    --ring: 220 91% 45%;
+
+    /* Design tokens */
+    --radius: 0.75rem;
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    
+    /* Gradients - Audio wave inspired */
+    --gradient-audio: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-guitar: linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--accent)));
+    --gradient-wave: linear-gradient(90deg, hsl(var(--audio-wave)), hsl(var(--audio-peak)));
+    --gradient-hero: linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--primary) / 0.1) 50%, hsl(var(--accent) / 0.05) 100%);
+    
+    /* Shadows with audio-inspired glow effects */
+    --shadow-audio: 0 10px 30px -10px hsl(var(--primary) / 0.3);
+    --shadow-guitar: 0 10px 30px -10px hsl(var(--accent) / 0.3);
+    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.4);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

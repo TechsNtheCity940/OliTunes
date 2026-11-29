@@ -1,0 +1,3 @@
+[submodule "original-web-history"]
+	path = upstream/oli-phonic-tabs
+	url = https://github.com/TechsNtheCity940/oli-phonic-tabs.git
