@@ -1,0 +1,214 @@
+EG01-with-recorded-backing
+Tuning (low to high): E A D G B e   Capo: 0
+80 BPM   4/4   Each grid position = one sixteenth
+Numbers = attack   ~ = sustain   - = empty grid   / = successive attacks within a cell
+Guitar
+
+Measure 1   0.00s
+ |1             2           3         4               |1               2             3               4              |
+e|6-----1/1-1---4---4-3-3-----1---8---4-------5-------|8---8/8-6-------5/5-5-3---3---2/2----12----~~~12----12-5-----|
+B|--1---1/1-1---6/6-6-1-1---1-1-6-~~~~6---6/6-3/3-3/3-|6---6/6-----8-------7-----1/1-3---0--0-----0--0-----0--3---3-|
+G|5-----1/1-1/1-5/5-5---------5-8-----5---5/4-----2/0-|5---5---8---8---7/7-7-7/2-~~~~4---11-11----11-11/14-14-7---0-|
+D|--3---3---3---6/6-~~3-----3---6-~~~~6/6-6/5-0---0/0-|0/8-----8/8-8---0/0---7-----------12-12----12-12/12-12-7/0-0-|
+A|--3-----------8---8-3-3---------8---8---5---~~~~----|8---8/8-6---6-------5-5/3-~~~~2------12/12-12-12/12-12-5---0-|
+E|1-1/1-0---0/1-0/4-0-1-0/0-1-1-1-0/4-0---4/3-3---3/3-|----6/6-----4/6-----------1---0---~~~10----10-0-----0--0/3-~~|
+
+Measure 3   6.00s
+ |1              2             3           4             |1           2            3                        4           |
+e|0/8-~~~8/6/6-6-5---~~3/3-3---2-2/2-2---4-0/0-0---5---~~|----5-----~~4---4---3----8--------~~~~~~~~~1--1/1-1-----------|
+B|----6--6/4---4-3---~~1/1-1/1-0-0---2/2-2-2/2-2---3---~~|4-~~3/3/3---2/2-7---1-8--10-------10-------1--1---1/6-6---3---|
+G|10--10-------0-4---~~----------4---2---~~----2/0-0---3-|3-~~------7-7---2/6-2----11/10/10-10/10----1--1---1/5-5---2-2-|
+D|10--~~~--------0---~~--------4-----2/2-2-2---2/8-----3-|--3-3-----7-----7-----12-12-------10-------3--~~~~3/6-6/6-0---|
+A|8---8--8/6---6-------3---3/3-2-2/2-2---~~2---2---5---~~|6-~~5-----5-4---4---3----11-------11/11/11-11-5---5---~~~~----|
+E|----6--~~~~~~4-3/3-~~----1---0-0/0-0---0-0/0-~~~~6/3---|6-~~--------2------------10-------------------3---3/3-3-------|
+
+Measure 5   12.00s
+ |1         2           3         4           |1           2         3         4         |
+e|3-----0/0-------4-5/5-5---2-~~~~14-0--0--0--|0-~~--------5/5-4-~~3-~~3-3---3-3---3-2---|
+B|3-~~8-----8--9--3-~~~~7/0-~~2-~~14-14-------|--4-~~~~3/3-6-----8-~~5-5-~~~~0-5/5-3-3-3-|
+G|3-8-~~----12-~~~--2/7-7---2-~~2-14-14-------|----4/0-0---0/7-~~6-0-0-0-0---0-0---3-2-2-|
+D|----8-7---10-12---0/7-7---0-~~~~0--0-----7--|7-6-------------7-----1-2-2/2-~~2-----3-3-|
+A|1-~~6-----12-~~~--5---5---0-~~~~0--0--17----|----2-------8---5-4---3-3-3---3-~~~~1-1---|
+E|----------------0-----5/5---1-1-14-14-17-17-|----0/3-3---3-----8---3-3-3---~~3---3-----|
+
+Measure 7   18.00s
+ |1               2                   3                4                   |1             2             3                 4               |
+e|3/3-3---6---6-----------------11----0----0---3/3-~~~~6---------9---------|1/1-~~1/1-1/1-1---~~1/1-1/1-1/1---1---1---1---1/1/1-1--0------|
+B|3/3-3/5-6---6/6-6-----7-9/9---9/9---9/2--5---3---3---7/0-~~~~~~0----0/0--|1/1-1-1/1-1---1/1-1-1/1-1/1-1/1---1/1-1/1-1/1-1/1---1-----9---|
+G|0---0/0-5/5-----7/7/7-~~8-----8-----12/2-4---5/5-5---8/8-12----8---------|3/3-~~3/3-3/3-3---~~3/3-~~~~3/3/3-1-------1---3--------10-7/7-|
+D|--------5---8---7-----7-11/11-11/11-2----2---5/5-~~~~9---13/13-11---11/1-|1---~~1---~~~~3---3-3-------3-----------------5-----10-10-8---|
+A|--------3/6-6---5/8/8-~~11----11---------0/7-3-------6/6-13----9----9----|1---1-~~~~----1---~~1---~~~~------4---1---~~~~------------8---|
+E|------------6---6-----~~9-----~~~~~~-----0---0/3-3/3-----11/11-11/0-0----|----1---------1---~~1---1-------------1---~~~~1-----8--~~~6---|
+
+Measure 9   24.00s
+ |1             2           3               4           |1               2              3             4           |
+e|1-~~~~~~1-1---1/1-1---3-----------1/1-~~~~1-1---3-----|--------13---13------------3-~~1-1/1-~~~~1/1-----3---~~3-|
+B|1-1/1/1-1-1---1/1-~~~~1-1-1---1/1-1---~~~~1-3---1-3---|1---~~~~1/13-~~~13-~~~~~~~~1-~~1-1---1---1/1-1---1---~~1-|
+G|--------1-1/1-1/1-~~~~0-~~0-------1---1/1-1-1/3-5-3---|-------------10-10-10------2-~~--------------3---3---~~3-|
+D|3-~~~~~~3-3---3---~~~~----3-------3---~~~~~~3---3-3/3-|3/3-3--------10-~~~10/10/7-----3-3-------3---1---------1-|
+A|--------4-4---~~~~----3-~~1-------1---~~~~1-1---3-3/1-|--------15---11-11-~~~~~~~~3-~~------3-----------3-------|
+E|1-1/1---4-4/4-4---0/0-----1/1-1-------1---1-1---1-----|1/1-1/1-13---13-13-10--------0-1-1/1-1/1-1/1-1/1-1/1-1-1-|
+
+Passages to review
+0.34s  No playable position found under current fingering constraints
+0.39s  No playable position found under current fingering constraints
+0.66s  No playable position found under current fingering constraints
+0.69s  No playable position found under current fingering constraints
+0.71s  No playable position found under current fingering constraints
+0.79s  No playable position found under current fingering constraints
+0.82s  No playable position found under current fingering constraints
+0.94s  No playable position found under current fingering constraints
+1.85s  No playable position found under current fingering constraints
+1.88s  No playable position found under current fingering constraints
+1.89s  No playable position found under current fingering constraints
+1.92s  No playable position found under current fingering constraints
+2.20s  No playable position found under current fingering constraints
+2.27s  No playable position found under current fingering constraints
+2.36s  No playable position found under current fingering constraints
+2.44s  No playable position found under current fingering constraints
+2.51s  No playable position found under current fingering constraints
+2.61s  No playable position found under current fingering constraints
+3.06s  No playable position found under current fingering constraints
+3.29s  No playable position found under current fingering constraints
+3.56s  No playable position found under current fingering constraints
+4.12s  No playable position found under current fingering constraints
+4.63s  No playable position found under current fingering constraints
+4.64s  No playable position found under current fingering constraints
+4.86s  No playable position found under current fingering constraints
+4.90s  No playable position found under current fingering constraints
+4.94s  No playable position found under current fingering constraints
+4.94s  No playable position found under current fingering constraints
+5.19s  No playable position found under current fingering constraints
+5.38s  No playable position found under current fingering constraints
+5.42s  No playable position found under current fingering constraints
+5.71s  No playable position found under current fingering constraints
+7.40s  No playable position found under current fingering constraints
+7.85s  No playable position found under current fingering constraints
+7.86s  No playable position found under current fingering constraints
+7.87s  No playable position found under current fingering constraints
+7.88s  No playable position found under current fingering constraints
+7.94s  No playable position found under current fingering constraints
+8.19s  No playable position found under current fingering constraints
+8.21s  No playable position found under current fingering constraints
+8.22s  No playable position found under current fingering constraints
+8.31s  No playable position found under current fingering constraints
+8.53s  No playable position found under current fingering constraints
+8.71s  No playable position found under current fingering constraints
+10.48s  No playable position found under current fingering constraints
+10.50s  No playable position found under current fingering constraints
+10.51s  No playable position found under current fingering constraints
+10.53s  No playable position found under current fingering constraints
+10.58s  No playable position found under current fingering constraints
+10.61s  No playable position found under current fingering constraints
+10.89s  No playable position found under current fingering constraints
+10.91s  No playable position found under current fingering constraints
+10.91s  No playable position found under current fingering constraints
+12.30s  No playable position found under current fingering constraints
+12.79s  No playable position found under current fingering constraints
+13.32s  No playable position found under current fingering constraints
+13.35s  No playable position found under current fingering constraints
+13.50s  No playable position found under current fingering constraints
+13.51s  No playable position found under current fingering constraints
+13.51s  No playable position found under current fingering constraints
+13.63s  No playable position found under current fingering constraints
+13.63s  No playable position found under current fingering constraints
+13.64s  No playable position found under current fingering constraints
+13.64s  No playable position found under current fingering constraints
+13.92s  No playable position found under current fingering constraints
+14.04s  No playable position found under current fingering constraints
+14.18s  No playable position found under current fingering constraints
+14.21s  No playable position found under current fingering constraints
+14.21s  No playable position found under current fingering constraints
+14.45s  No playable position found under current fingering constraints
+14.48s  No playable position found under current fingering constraints
+15.82s  No playable position found under current fingering constraints
+15.99s  No playable position found under current fingering constraints
+16.41s  No playable position found under current fingering constraints
+16.47s  No playable position found under current fingering constraints
+16.48s  No playable position found under current fingering constraints
+16.52s  No playable position found under current fingering constraints
+16.64s  No playable position found under current fingering constraints
+16.64s  No playable position found under current fingering constraints
+16.65s  No playable position found under current fingering constraints
+16.90s  No playable position found under current fingering constraints
+16.92s  No playable position found under current fingering constraints
+16.93s  No playable position found under current fingering constraints
+16.97s  No playable position found under current fingering constraints
+17.00s  No playable position found under current fingering constraints
+17.01s  No playable position found under current fingering constraints
+17.07s  No playable position found under current fingering constraints
+17.19s  No playable position found under current fingering constraints
+17.20s  No playable position found under current fingering constraints
+17.20s  No playable position found under current fingering constraints
+17.47s  No playable position found under current fingering constraints
+18.34s  No playable position found under current fingering constraints
+18.34s  No playable position found under current fingering constraints
+18.54s  No playable position found under current fingering constraints
+18.57s  No playable position found under current fingering constraints
+18.76s  No playable position found under current fingering constraints
+18.84s  No playable position found under current fingering constraints
+19.44s  No playable position found under current fingering constraints
+19.50s  No playable position found under current fingering constraints
+19.66s  No playable position found under current fingering constraints
+19.71s  No playable position found under current fingering constraints
+19.86s  No playable position found under current fingering constraints
+20.26s  No playable position found under current fingering constraints
+20.28s  No playable position found under current fingering constraints
+20.53s  No playable position found under current fingering constraints
+20.57s  No playable position found under current fingering constraints
+20.70s  No playable position found under current fingering constraints
+20.71s  No playable position found under current fingering constraints
+20.75s  No playable position found under current fingering constraints
+20.90s  No playable position found under current fingering constraints
+20.97s  No playable position found under current fingering constraints
+20.99s  No playable position found under current fingering constraints
+20.99s  No playable position found under current fingering constraints
+21.00s  No playable position found under current fingering constraints
+21.05s  No playable position found under current fingering constraints
+21.28s  No playable position found under current fingering constraints
+21.29s  No playable position found under current fingering constraints
+21.30s  No playable position found under current fingering constraints
+21.36s  No playable position found under current fingering constraints
+21.39s  No playable position found under current fingering constraints
+21.41s  No playable position found under current fingering constraints
+21.48s  No playable position found under current fingering constraints
+21.85s  No playable position found under current fingering constraints
+22.65s  No playable position found under current fingering constraints
+22.91s  No playable position found under current fingering constraints
+22.94s  No playable position found under current fingering constraints
+23.23s  No playable position found under current fingering constraints
+24.38s  No playable position found under current fingering constraints
+24.38s  No playable position found under current fingering constraints
+24.39s  No playable position found under current fingering constraints
+24.54s  No playable position found under current fingering constraints
+24.61s  No playable position found under current fingering constraints
+24.65s  No playable position found under current fingering constraints
+24.67s  No playable position found under current fingering constraints
+24.67s  No playable position found under current fingering constraints
+24.81s  No playable position found under current fingering constraints
+24.83s  No playable position found under current fingering constraints
+25.39s  No playable position found under current fingering constraints
+25.88s  No playable position found under current fingering constraints
+25.90s  No playable position found under current fingering constraints
+25.92s  No playable position found under current fingering constraints
+25.98s  No playable position found under current fingering constraints
+26.13s  No playable position found under current fingering constraints
+26.17s  No playable position found under current fingering constraints
+26.40s  No playable position found under current fingering constraints
+26.42s  No playable position found under current fingering constraints
+26.42s  No playable position found under current fingering constraints
+27.33s  No playable position found under current fingering constraints
+27.34s  No playable position found under current fingering constraints
+27.38s  No playable position found under current fingering constraints
+27.50s  No playable position found under current fingering constraints
+27.59s  No playable position found under current fingering constraints
+27.84s  No playable position found under current fingering constraints
+27.97s  No playable position found under current fingering constraints
+28.97s  No playable position found under current fingering constraints
+29.25s  No playable position found under current fingering constraints
+29.25s  No playable position found under current fingering constraints
+29.47s  No playable position found under current fingering constraints
+29.52s  No playable position found under current fingering constraints
+29.59s  No playable position found under current fingering constraints
+29.77s  No playable position found under current fingering constraints
+29.79s  No playable position found under current fingering constraints
