@@ -1,0 +1,85 @@
+{
+  "release": {
+    "metrics": {
+      "reference": 11,
+      "matched": 9,
+      "missed": 2,
+      "extra": 38,
+      "wrong_offset": 2,
+      "wrong_grid": 0,
+      "onset_abs_ms": 310.0,
+      "bars": 4,
+      "edits": 42,
+      "edits_by_bar": [
+        23,
+        1,
+        18,
+        0
+      ]
+    },
+    "repeated_D_times": [
+      0.04,
+      0.28,
+      0.54,
+      0.78
+    ],
+    "sustained_D_events": [
+      [
+        1.54,
+        1.38
+      ]
+    ]
+  },
+  "custom": {
+    "metrics": {
+      "reference": 11,
+      "matched": 4,
+      "missed": 7,
+      "extra": 90,
+      "wrong_offset": 4,
+      "wrong_grid": 0,
+      "onset_abs_ms": 90.0,
+      "bars": 4,
+      "edits": 101,
+      "edits_by_bar": [
+        36,
+        4,
+        61,
+        0
+      ]
+    },
+    "repeated_D_times": [],
+    "sustained_D_events": []
+  },
+  "basic": {
+    "metrics": {
+      "reference": 11,
+      "matched": 8,
+      "missed": 3,
+      "extra": 7,
+      "wrong_offset": 4,
+      "wrong_grid": 0,
+      "onset_abs_ms": 39.44,
+      "bars": 4,
+      "edits": 14,
+      "edits_by_bar": [
+        7,
+        0,
+        7,
+        0
+      ]
+    },
+    "repeated_D_times": [
+      0.081,
+      0.255,
+      0.499,
+      0.755
+    ],
+    "sustained_D_events": [
+      [
+        1.591,
+        1.348
+      ]
+    ]
+  }
+}

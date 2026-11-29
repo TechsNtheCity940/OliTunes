@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>OliTunes held-out guitar play-through</title>
+<style>body{font:18px system-ui;max-width:900px;margin:2rem auto;padding:1rem;background:#181a20;color:#eee}button,input,select,textarea{font:inherit}pre{overflow:auto;background:#242731;padding:1rem}textarea{width:100%;height:9rem}label{display:inline-block;margin:.4rem}</style>
+<h1>Guitar play-through</h1><p>Standard tuning, 154 BPM, 4/4. Start with the reference recording. Learn the phrase using each anonymous tab in order. Allow alternative fingerings if the pitches, rhythm, and ringing notes work at tempo.</p>
+<audio controls src="riff.flac" id="audio"></audio><br>
+<label>Speed <select id="speed"><option>1</option><option>.75</option><option>.5</option></select></label>
+<label>Measure <input id="bar" type="number" min="1" value="1" style="width:4em"></label>
+<button id="play">Play measure</button><label><input type="checkbox" id="loop"> Loop</label>
+<p>Open Tab A, B and C in the extracted folder. For each measure where you stop, record the exact beat, what you heard, what the tab said, and the smallest correction. Include missed or extra attacks, rest length, and fingering that cuts off a ringing string.</p>
+<label>Play-through notes<textarea id="notes" placeholder="Tab | measure.beat | error | correction | playable at 154 BPM?"></textarea></label>
+<button id="save">Download my observations</button>
+<p>Choose which tab you would learn from before opening the reference and answer key. Report “none” if all need substantial edits.</p>
+<script>
+const audio=document.querySelector('audio'),bar=document.querySelector('#bar'),loop=document.querySelector('#loop'),speed=document.querySelector('#speed');
+const duration=240/154;const start=()=>(Math.max(1,Number(bar.value))-1)*duration;
+audio.onloadedmetadata=()=>bar.max=Math.ceil(audio.duration/duration);
+speed.onchange=()=>audio.playbackRate=Number(speed.value);
+document.querySelector('#play').onclick=()=>{bar.value=Math.min(Number(bar.max)||1,Math.max(1,Number(bar.value)));audio.currentTime=start();audio.play()};
+setInterval(()=>{if(loop.checked&&!audio.paused&&audio.currentTime>=Math.min(start()+duration,audio.duration))audio.currentTime=start()},25);
+audio.onended=()=>{if(loop.checked){audio.currentTime=start();audio.play()}};
+document.querySelector('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.querySelector('#notes').value]));a.download='guitarist-observations.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+</script></html>
