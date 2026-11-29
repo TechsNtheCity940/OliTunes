@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     host: "::",
     port: 8080,
-    proxy: { "/api": "http://127.0.0.1:5000" },
+    proxy: { "/api": "http://127.0.0.1:5000", "/examples": "http://127.0.0.1:5000" },
   },
   plugins: [react()],
   resolve: {

@@ -169,7 +169,7 @@ class TabTextGenerator:
             
             # Append to tab
             for string in range(6):
-                tab_text.append(current_line[5-string] + "\n")  # Reverse to have high E on top
+                tab_text.append(current_line[string] + "\n")  # String 0 is high E
             
             tab_text.append("\n")  # Space between sections
         

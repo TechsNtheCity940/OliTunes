@@ -21,6 +21,19 @@ export default function AudioUpload() {
     setError("");
   }
 
+  async function loadExample() {
+    setBusy(true);
+    try {
+      const response = await fetch("/examples/practice-riff.wav");
+      if (!response.ok) throw new Error("Could not load the example riff.");
+      selectFile(new File([await response.blob()], "practice-riff.wav", { type: "audio/wav" }));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not load the example riff.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function transcribe(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!file || busy) return;
@@ -54,13 +67,14 @@ export default function AudioUpload() {
 
   return <Card className="p-6 space-y-5">
     <h2 className="text-2xl font-semibold">Transcribe a recording</h2>
-    <p>Choose or drop a 16-bit PCM WAV of a single-note guitar line, up to 60 seconds and 32 MiB. The tempo sets the 4/4 tab grid.</p>
+    <p>Choose or drop a 16-bit PCM WAV of isolated guitar, up to 60 seconds and 32 MiB. The tempo sets the 4/4 tab grid.</p>
     <form onSubmit={transcribe} onChange={() => setTab("")}>
       <fieldset disabled={busy} className="space-y-4">
         <label className="block rounded border border-dashed p-4" onDragOver={e => e.preventDefault()}
           onDrop={e => { e.preventDefault(); if (!busy) selectFile(e.dataTransfer.files[0] || null); }}>
           Guitar recording <input type="file" accept=".wav,audio/wav" onChange={e => selectFile(e.target.files?.[0] || null)} />
         </label>
+        <Button variant="outline" type="button" onClick={loadExample}>Load example riff</Button>
         {file && <p>{file.name}</p>}
         {preview && <audio controls src={preview} />}
         <div className="flex flex-wrap gap-5">
