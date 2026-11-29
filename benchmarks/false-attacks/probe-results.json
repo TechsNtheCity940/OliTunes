@@ -1,0 +1,120 @@
+{
+  "default": {
+    "reference": 11,
+    "matched": 8,
+    "missed": 3,
+    "extra": 7,
+    "wrong_offset": 4,
+    "wrong_grid": 0,
+    "onset_abs_ms": 39.44,
+    "bars": 4,
+    "edits": 14,
+    "edits_by_bar": [
+      7,
+      0,
+      7,
+      0
+    ],
+    "low_D_attacks": [
+      {
+        "time": 0.08126984126984127,
+        "duration": 0.1741496598639456,
+        "midi": 38,
+        "amplitude": 0.3163670599460602,
+        "string": 5,
+        "fret": 0
+      },
+      {
+        "time": 0.25541950113378686,
+        "duration": 0.2438095238095238,
+        "midi": 38,
+        "amplitude": 0.5341339707374573,
+        "string": 5,
+        "fret": 0
+      },
+      {
+        "time": 0.4992290249433107,
+        "duration": 0.25541950113378686,
+        "midi": 38,
+        "amplitude": 0.5285010933876038,
+        "string": 5,
+        "fret": 0
+      },
+      {
+        "time": 0.7546485260770975,
+        "duration": 0.18575963718820854,
+        "midi": 38,
+        "amplitude": 0.6021069288253784,
+        "string": 5,
+        "fret": 0
+      },
+      {
+        "time": 1.5905668934240362,
+        "duration": 1.3480412698412698,
+        "midi": 38,
+        "amplitude": 0.7965803146362305,
+        "string": 5,
+        "fret": 0
+      }
+    ]
+  },
+  "filtered": {
+    "reference": 11,
+    "matched": 8,
+    "missed": 3,
+    "extra": 7,
+    "wrong_offset": 4,
+    "wrong_grid": 0,
+    "onset_abs_ms": 39.44,
+    "bars": 4,
+    "edits": 14,
+    "edits_by_bar": [
+      7,
+      0,
+      7,
+      0
+    ],
+    "low_D_attacks": [
+      {
+        "time": 0.08126984126984127,
+        "duration": 0.1741496598639456,
+        "midi": 38,
+        "amplitude": 0.3163670599460602,
+        "string": 5,
+        "fret": 0
+      },
+      {
+        "time": 0.25541950113378686,
+        "duration": 0.2438095238095238,
+        "midi": 38,
+        "amplitude": 0.5341339707374573,
+        "string": 5,
+        "fret": 0
+      },
+      {
+        "time": 0.4992290249433107,
+        "duration": 0.25541950113378686,
+        "midi": 38,
+        "amplitude": 0.5285010933876038,
+        "string": 5,
+        "fret": 0
+      },
+      {
+        "time": 0.7546485260770975,
+        "duration": 0.18575963718820854,
+        "midi": 38,
+        "amplitude": 0.6021069288253784,
+        "string": 5,
+        "fret": 0
+      },
+      {
+        "time": 1.5905668934240362,
+        "duration": 1.3480412698412698,
+        "midi": 38,
+        "amplitude": 0.7965803146362305,
+        "string": 5,
+        "fret": 0
+      }
+    ]
+  }
+}
