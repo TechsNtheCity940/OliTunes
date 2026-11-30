@@ -1,0 +1,208 @@
+{
+  "06": {
+    "isolated guitar": {
+      "raw": {
+        "reference": 390,
+        "matched": 204,
+        "missed": 186,
+        "extra": 100,
+        "wrong_offset": 45,
+        "wrong_grid": 16,
+        "onset_abs_ms": 3863.43,
+        "bars": 13,
+        "edits": 343,
+        "edits_by_bar": [
+          40,
+          36,
+          30,
+          32,
+          26,
+          30,
+          23,
+          40,
+          43,
+          24,
+          5,
+          11,
+          3
+        ]
+      },
+      "tab": {
+        "reference": 390,
+        "matched": 202,
+        "missed": 188,
+        "extra": 78,
+        "wrong_offset": 43,
+        "wrong_grid": 16,
+        "onset_abs_ms": 3831.26,
+        "bars": 13,
+        "edits": 321,
+        "edits_by_bar": [
+          37,
+          33,
+          27,
+          31,
+          26,
+          29,
+          23,
+          40,
+          41,
+          23,
+          4,
+          6,
+          1
+        ]
+      },
+      "mapping_warnings": 24
+    }
+  },
+  "01": {
+    "isolated guitar": {
+      "raw": {
+        "reference": 92,
+        "matched": 90,
+        "missed": 2,
+        "extra": 29,
+        "wrong_offset": 13,
+        "wrong_grid": 0,
+        "onset_abs_ms": 574.99,
+        "bars": 10,
+        "edits": 44,
+        "edits_by_bar": [
+          4,
+          5,
+          4,
+          3,
+          2,
+          2,
+          9,
+          0,
+          10,
+          5
+        ]
+      },
+      "tab": {
+        "reference": 92,
+        "matched": 89,
+        "missed": 3,
+        "extra": 27,
+        "wrong_offset": 12,
+        "wrong_grid": 0,
+        "onset_abs_ms": 572.07,
+        "bars": 10,
+        "edits": 42,
+        "edits_by_bar": [
+          4,
+          5,
+          4,
+          3,
+          2,
+          2,
+          8,
+          0,
+          10,
+          4
+        ]
+      },
+      "mapping_warnings": 3
+    },
+    "recorded backing": {
+      "raw": {
+        "reference": 92,
+        "matched": 85,
+        "missed": 7,
+        "extra": 136,
+        "wrong_offset": 40,
+        "wrong_grid": 0,
+        "onset_abs_ms": 750.06,
+        "bars": 10,
+        "edits": 183,
+        "edits_by_bar": [
+          25,
+          12,
+          15,
+          22,
+          15,
+          8,
+          27,
+          18,
+          22,
+          19
+        ]
+      },
+      "tab": {
+        "reference": 92,
+        "matched": 85,
+        "missed": 7,
+        "extra": 79,
+        "wrong_offset": 40,
+        "wrong_grid": 0,
+        "onset_abs_ms": 750.06,
+        "bars": 10,
+        "edits": 126,
+        "edits_by_bar": [
+          19,
+          9,
+          11,
+          16,
+          10,
+          3,
+          21,
+          10,
+          17,
+          10
+        ]
+      },
+      "mapping_warnings": 57
+    },
+    "Demucs guitar stem": {
+      "raw": {
+        "reference": 92,
+        "matched": 65,
+        "missed": 27,
+        "extra": 53,
+        "wrong_offset": 8,
+        "wrong_grid": 0,
+        "onset_abs_ms": 402.38,
+        "bars": 10,
+        "edits": 88,
+        "edits_by_bar": [
+          18,
+          13,
+          7,
+          6,
+          3,
+          3,
+          9,
+          2,
+          15,
+          12
+        ]
+      },
+      "tab": {
+        "reference": 92,
+        "matched": 65,
+        "missed": 27,
+        "extra": 50,
+        "wrong_offset": 8,
+        "wrong_grid": 0,
+        "onset_abs_ms": 402.38,
+        "bars": 10,
+        "edits": 85,
+        "edits_by_bar": [
+          18,
+          12,
+          7,
+          5,
+          3,
+          3,
+          9,
+          2,
+          15,
+          11
+        ]
+      },
+      "mapping_warnings": 3
+    }
+  }
+}

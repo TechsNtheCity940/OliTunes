@@ -45,6 +45,7 @@ export default function AudioUpload() {
     const data = new FormData(event.currentTarget);
     data.set("audio", file);
     setBusy(true);
+    setStage("");
     setSong(null);
     setError("");
     try {
@@ -83,6 +84,10 @@ export default function AudioUpload() {
         {file && <p>{file.name}</p>}
         {preview && <audio ref={player} controls src={preview} />}
         <div className="flex flex-wrap gap-5">
+          <label>Transcription engine <select className="bg-background" name="engine">
+            <option value="released">OliTunes</option>
+            <option value="basic-pitch">Basic Pitch (preview)</option>
+          </select></label>
           <label>Source <select className="bg-background" name="mode"><option value="isolated">Isolated guitar</option><option value="mix">Full mix · combined arrangement</option><option value="separate">Full mix · isolate guitar (Demucs)</option></select></label>
           <label>Meter <select className="bg-background" name="beats" defaultValue="4">{[2,3,4,5,7].map(n=><option value={n} key={n}>{n}/4</option>)}</select></label>
           <label>Tuning <select name="tuning" className="bg-background"><option value="standard">Standard</option><option value="drop-d">Drop D</option></select></label>
