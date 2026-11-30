@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 from uuid import uuid4
@@ -19,6 +20,7 @@ from werkzeug.utils import secure_filename
 from phrase_fingering import TUNINGS, assign_phrase
 from song_score import edit_note, render
 from pitch_tracking import melody_notes
+from basic_pitch_detector import load_model, predict_notes
 
 jobs_api = Blueprint("songs", __name__)
 pool = ThreadPoolExecutor(max_workers=1)
@@ -26,6 +28,31 @@ lock = Lock()
 jobs = {}
 RATE = 12000
 MAX_SECONDS = 20 * 60
+ENGINES = {"released", "basic-pitch"}
+
+
+@lru_cache(maxsize=1)
+def basic_pitch_model():
+    try:
+        return load_model()
+    except ImportError as exc:
+        raise ValueError(
+            "Basic Pitch preview requires the optional Basic Pitch dependencies. "
+            "See the README for installation."
+        ) from exc
+
+
+def detect_notes(audio, folder, engine, duration):
+    if engine == "released":
+        return melody_notes(audio, RATE)
+    path = Path(folder) / "basic-pitch-input.wav"
+    sf.write(path, audio, RATE, subtype="FLOAT")
+    notes = predict_notes(path, basic_pitch_model(), filter_octaves=False)
+    # The model pads inference windows. Keep the score within the recording.
+    return [
+        dict(note, duration=min(note["duration"], duration - note["time"]))
+        for note in notes if 0 <= note["time"] < duration and note["duration"] > 0
+    ]
 
 
 def decode(path):
@@ -72,7 +99,8 @@ def process(job_id, folder, path, setup):
             audio, _ = decode(Path(folder)/"htdemucs_6s/source/guitar.wav")
         with lock:
             jobs[job_id]["status"] = "transcribing"
-        positions, warnings = assign_phrase(melody_notes(audio, RATE), setup["tuning"], setup["capo"])
+        notes = detect_notes(audio, folder, setup["engine"], duration)
+        positions, warnings = assign_phrase(notes, setup["tuning"], setup["capo"])
         score = dict(setup, duration=duration, notes=positions, warnings=warnings, part=part)
         outcome = dict(status="ready", score=score, text=render(score))
     except (ValueError, sf.LibsndfileError, subprocess.TimeoutExpired) as exc:
@@ -95,6 +123,9 @@ def submit():
                             (("bpm",120), ("capo",0), ("beats",4)))
         tuning = request.form.get("tuning", "standard")
         mode = request.form.get("mode", "isolated")
+        engine = request.form.get("engine", "released")
+        if engine not in ENGINES:
+            return {"error": "Choose a supported transcription engine."}, 400
         if upload is None or tuning not in TUNINGS or mode not in {"isolated","mix","separate"} or not (
                 30 <= bpm <= 300 and 0 <= capo <= 24 and beats in (2,3,4,5,7)):
             raise ValueError
@@ -114,7 +145,8 @@ def submit():
         folder = tempfile.mkdtemp(prefix="olitunes-")
         path = Path(folder)/"upload"
         upload.save(path)
-        pool.submit(process, job_id, folder, path, dict(title=title,bpm=bpm,beats=beats,capo=capo,tuning=tuning,mode=mode))
+        pool.submit(process, job_id, folder, path, dict(
+            title=title, bpm=bpm, beats=beats, capo=capo, tuning=tuning, mode=mode, engine=engine))
     except Exception:
         if folder:
             shutil.rmtree(folder, ignore_errors=True)

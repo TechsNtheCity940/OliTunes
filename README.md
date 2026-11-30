@@ -26,6 +26,17 @@ Open <http://127.0.0.1:5000>. The ZIP includes the built interface. For a source
 3. Choose a measure, set playback speed, enable **Loop measure**, and click **Play measure**. This plays the original upload. String 1 is the highest string. Numbered beat columns, vertical bar lines, sixteenth-note spacing and sustain marks show where notes land. Two-digit frets have dedicated space.
 4. Pick an event in that measure. Correct its fret or select a different string and the corresponding fret. **Save correction** updates the structured notes and text together. **Download .txt** saves that revision. Download before closing the page. The local service keeps finished jobs in memory for the current process and reclaims inactive results when later uploads arrive.
 
+## Basic Pitch preview
+
+Install the optional ONNX engine in the same virtual environment, then restart the app.
+
+```sh
+python -m pip install -r backend/requirements-basic-pitch.txt
+python -m pip install --no-deps basic-pitch==0.4.0
+```
+
+The wheel includes the ONNX model. Installing it separately lets the preview use ONNX directly. Select **Basic Pitch (preview)** under **Transcription engine**, then generate, practice and download the tab through the usual controls. The default engine is **OliTunes**. To compare results, use the same upload and settings and change the engine. **Isolated guitar** provides the clearest input. For a song with multiple instruments, **Full mix · isolate guitar (Demucs)** runs guitar separation before the selected engine.
+
 ## Optional guitar separation
 
 Install Demucs into the same virtual environment (`python -m pip install demucs`). A working combination in the test environment used CPU PyTorch and torchaudio 2.5.1. Select **Full mix · isolate guitar (Demucs)**. The first run fetches model weights for `htdemucs_6s`. The worker analyzes its guitar stem and reports separation failures. Accuracy depends on the mix and can be worse than the combined arrangement. Multiple guitarists may share one output. The example and ordinary uploads run without Demucs.

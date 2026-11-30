@@ -1,0 +1,48 @@
+{
+  "released": {
+    "reference": 92,
+    "matched": 73,
+    "missed": 19,
+    "extra": 97,
+    "wrong_offset": 23,
+    "wrong_grid": 0,
+    "onset_abs_ms": 1283.5,
+    "bars": 10,
+    "edits": 139,
+    "edits_by_bar": [
+      20,
+      19,
+      25,
+      9,
+      9,
+      6,
+      9,
+      5,
+      25,
+      12
+    ]
+  },
+  "basic-pitch": {
+    "reference": 92,
+    "matched": 89,
+    "missed": 3,
+    "extra": 27,
+    "wrong_offset": 12,
+    "wrong_grid": 0,
+    "onset_abs_ms": 572.07,
+    "bars": 10,
+    "edits": 42,
+    "edits_by_bar": [
+      4,
+      5,
+      4,
+      3,
+      2,
+      2,
+      8,
+      0,
+      10,
+      4
+    ]
+  }
+}
